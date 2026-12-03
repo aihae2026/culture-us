@@ -1,0 +1,28 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "worker": "tsx scripts/worker/run.ts",
+    "test": "tsx tests/schema.test.ts && tsx tests/upload.test.ts && tsx tests/stt.test.ts && tsx tests/metrics.test.ts && tsx tests/llm.test.ts && tsx tests/jobstatus.test.ts && tsx tests/glossary.test.ts && tsx tests/stats.test.ts && tsx tests/dashboard.test.ts && tsx tests/selfeval.test.ts && tsx tests/learning.test.ts && tsx tests/account.test.ts && tsx tests/recompute.test.ts && tsx tests/stt-openai.test.ts && tsx tests/worker.test.ts && tsx tests/llm-openai.test.ts && tsx tests/auth-confirm.test.ts && tsx tests/countries.test.ts && tsx tests/aidraft.test.ts && tsx tests/storage-purge.test.ts && tsx tests/privacy.test.ts && tsx tests/kick.test.ts && tsx tests/queuehealth.test.ts && tsx tests/alert.test.ts && tsx tests/metriclabel.test.ts && tsx tests/medialimits.test.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.5",
+    "@supabase/supabase-js": "^2.112.4",
+    "next": "16.3.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.13",
+    "typescript": "^5"
+  }
+}

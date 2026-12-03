@@ -1,0 +1,40 @@
+# === 비밀·환경설정 (절대 올리면 안 됨: API 키 등) ===
+.env
+.env.*
+!.env.example
+*.key
+secrets/
+credentials*.json
+
+# === 음성 원본 등 대용량 파일 (Storage에 두고 git엔 올리지 않음) ===
+*.mp3
+*.wav
+*.m4a
+*.flac
+uploads/
+audio/
+
+# === 의존성·빌드 산출물 ===
+node_modules/
+.next/
+dist/
+build/
+out/
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# === OS·에디터 잡파일 ===
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+# === 임시 ===
+tmp/
+temp/
+.cache/

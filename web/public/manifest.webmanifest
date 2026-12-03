@@ -1,0 +1,15 @@
+{
+  "name": "CULTURE:US 강의 피드백",
+  "short_name": "CULTURE:US",
+  "description": "결혼이민여성 강사의 문화 강의 역량 분석·피드백",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF9F3",
+  "theme_color": "#FF7A5C",
+  "lang": "ko",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

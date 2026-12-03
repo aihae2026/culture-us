@@ -1,0 +1,50 @@
+# 강의 처리 워커(전사·지표·채점) 컨테이너.
+#
+# 용도: Google Cloud Run Jobs(또는 AWS Fargate)에서 이 이미지를 실행한다.
+#       지금은 GitHub Actions에서 돌고 있는데, GitHub이 멈추면 처리가 통째로 멈춘다.
+#       같은 코드를 컨테이너로 만들어 두면 어느 클라우드에서든 그대로 돈다.
+#
+# 왜 Lambda가 아니라 Cloud Run Jobs / Fargate인가:
+#       이 워커는 한 번 실행에 단계당 최대 50건을 연달아 처리한다(WORKER_MAX_PER_STAGE).
+#       21분 강의 1건이 약 3분 20초(실측)이므로, 몇 건만 밀려도 15분을 넘는다.
+#       AWS Lambda는 15분에서 잘리므로 처리 도중 끊긴다. 시간 제한이 넉넉한 쪽을 쓴다.
+#
+# ── 빌드 ──
+#   docker build -f Dockerfile.worker -t culture-us-worker .      # 컨텍스트는 web/
+# ── 실행 ──
+#   docker run --rm -e SUPABASE_URL=... -e SUPABASE_SERVICE_ROLE_KEY=... \
+#              -e OPENAI_API_KEY=... -e STT_LANG=ko culture-us-worker
+#   ⚠️ 키는 명령줄이 아니라 Secret Manager로 주입할 것(명령줄은 기록에 남는다).
+
+# Node 22 고정. supabase-js가 Node 22+의 내장 WebSocket을 요구한다(20에서는 실패).
+FROM node:22-bookworm-slim
+
+# ffmpeg/ffprobe: 오디오 길이 확인·용량 축소·25MB 초과 시 분할에 쓴다. 없으면 전사 단계가 죽는다.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && ffmpeg -version >/dev/null && ffprobe -version >/dev/null
+
+WORKDIR /app
+
+# 의존성 먼저 복사 → 소스만 바뀌면 이 층은 다시 받지 않는다(빌드 시간 절약).
+COPY package.json package-lock.json ./
+
+# ⚠️ --omit=dev 를 쓰면 안 된다.
+#    워커는 tsx로 TypeScript를 그대로 실행하는데, tsx가 devDependencies에 있다.
+#    운영 이미지라고 dev를 빼면 컨테이너는 빌드에 성공하고 실행할 때 죽는다.
+RUN npm ci --include=dev
+
+# 워커는 scripts/worker 뿐 아니라 src/lib 도 함께 쓴다
+# (metrics·rubric·llm/openai·stt/openai·storage-purge·privacy 등 12개 모듈).
+# 그래서 scripts만 복사하면 안 된다.
+COPY src ./src
+COPY scripts ./scripts
+COPY tsconfig.json ./
+
+# 루트로 돌리지 않는다. node 이미지에 이미 있는 비특권 사용자를 쓴다.
+USER node
+
+# 한 번 실행하고 끝나는 배치 작업이다(서버가 아니다).
+# Cloud Run Jobs / Fargate Task 가 이 방식이다.
+CMD ["npx", "tsx", "scripts/worker/run.ts"]

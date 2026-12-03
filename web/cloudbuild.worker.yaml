@@ -1,0 +1,24 @@
+# 워커 이미지를 Google Cloud Build가 대신 빌드한다.
+# 내 PC에 Docker가 없어도 되고, 빌드 결과가 바로 Artifact Registry에 올라간다.
+#
+#   gcloud builds submit --config cloudbuild.worker.yaml \
+#     --substitutions=_REGION=asia-northeast3,_REPO=culture-us,_TAG=v1
+#
+# (컨텍스트는 web/ 폴더에서 실행)
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - Dockerfile.worker
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/worker:${_TAG}
+      - .
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/worker:${_TAG}
+substitutions:
+  _REGION: asia-northeast3   # 서울
+  _REPO: culture-us
+  _TAG: v1
+options:
+  logging: CLOUD_LOGGING_ONLY
